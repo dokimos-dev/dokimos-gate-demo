@@ -1,0 +1,37 @@
+name: Eval gate
+
+on:
+  pull_request:
+
+jobs:
+  eval-gate:
+    name: Eval gate
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      # The agent calls a live model, so the gate needs the key. A real regression fails this step;
+      # the report step still runs (if: always()), and the gate writes its per-baseline verdict file
+      # before throwing, so the verdict is always available to report.
+      - name: Run eval gate
+        run: mvn -B verify
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+      - name: Report gate verdict
+        if: always()
+        uses: dokimos-dev/dokimos/.github/actions/eval-gate-report@v0
+        with:
+          verdict-dir: target/dokimos

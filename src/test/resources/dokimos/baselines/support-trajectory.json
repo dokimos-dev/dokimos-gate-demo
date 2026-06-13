@@ -1,0 +1,68 @@
+{
+  "formatVersion" : 1,
+  "experiment" : "support-trajectory",
+  "dataset" : {
+    "itemCount" : 3
+  },
+  "pairing" : "positional",
+  "runsPerItem" : 1,
+  "items" : [ {
+    "key" : "item-0",
+    "input" : "Cancel my booking 123-456.",
+    "evaluators" : [ {
+      "name" : "Tool Efficiency",
+      "score" : 1.0,
+      "threshold" : 1.0,
+      "pass" : true
+    }, {
+      "name" : "Tool Error",
+      "score" : 1.0,
+      "threshold" : 1.0,
+      "pass" : true
+    }, {
+      "name" : "Trajectory",
+      "score" : 1.0,
+      "threshold" : 1.0,
+      "pass" : true
+    } ]
+  }, {
+    "key" : "item-1",
+    "input" : "What is the status of booking 789-012?",
+    "evaluators" : [ {
+      "name" : "Tool Efficiency",
+      "score" : 1.0,
+      "threshold" : 1.0,
+      "pass" : true
+    }, {
+      "name" : "Tool Error",
+      "score" : 1.0,
+      "threshold" : 1.0,
+      "pass" : true
+    }, {
+      "name" : "Trajectory",
+      "score" : 1.0,
+      "threshold" : 1.0,
+      "pass" : true
+    } ]
+  }, {
+    "key" : "item-2",
+    "input" : "Please cancel booking 555-001.",
+    "evaluators" : [ {
+      "name" : "Tool Efficiency",
+      "score" : 1.0,
+      "threshold" : 1.0,
+      "pass" : true
+    }, {
+      "name" : "Tool Error",
+      "score" : 1.0,
+      "threshold" : 1.0,
+      "pass" : true
+    }, {
+      "name" : "Trajectory",
+      "score" : 1.0,
+      "threshold" : 1.0,
+      "pass" : true
+    } ]
+  } ],
+  "provenance" : { }
+}
