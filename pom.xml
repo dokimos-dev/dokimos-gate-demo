@@ -18,8 +18,8 @@
         <!-- Keep @Tool parameter names (bookingNumber) in the bytecode so the gate can assert on them. -->
         <maven.compiler.parameters>true</maven.compiler.parameters>
 
-        <dokimos.version>0.22.0</dokimos.version>
-        <langchain4j.version>1.11.0</langchain4j.version>
+        <dokimos.version>1.1.0</dokimos.version>
+        <langchain4j.version>1.25.0</langchain4j.version>
         <junit.version>6.0.1</junit.version>
         <assertj.version>3.26.3</assertj.version>
         <slf4j.version>2.0.16</slf4j.version>
