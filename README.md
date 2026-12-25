@@ -23,7 +23,7 @@ The gate fails when the agent's behavior regresses. Take the `@Tool` annotation 
 
 ```
 Eval gate FAILED: pass rate 100% -> 33% (-67 pts).
-Regressed cases: item-0 Trajectory 1->0.5, item-2 Trajectory 1->0.5
+Regressed cases: item-0 Trajectory 1->0.5 (Cancel my booking 123-456.), item-2 Trajectory 1->0.5 (Please cancel booking 555-001.)
 To accept this change: re-run with DOKIMOS_UPDATE_BASELINE=true (or -Ddokimos.updateBaseline) and commit src/test/resources/dokimos/baselines/support-trajectory.json
 ```
 
@@ -47,7 +47,7 @@ git add src/test/resources/dokimos/baselines/support-trajectory.json
 - `TrajectoryGateTest` runs the agent through an `Experiment` and calls `Assertions.assertNoRegression`. The baseline at `src/test/resources/dokimos/baselines/support-trajectory.json` is the committed reference; the first run writes it, later runs compare against it.
 - `.github/workflows/eval-gate.yml` runs the checks on every pull request and reports the verdict.
 
-The evaluators and the gate are deterministic. Only the agent's own tool choices are live, and the gate compares scores statistically, so ordinary run-to-run variation does not trip it; a genuine behavior change does.
+The evaluators and the gate are deterministic. Only the agent's own tool choices are live. If a single case scores much lower, the gate runs it again and fails only if the drop holds up, so one unusual answer does not break the build.
 
 ## License
 

@@ -5,7 +5,6 @@ import dev.dokimos.core.Dataset;
 import dev.dokimos.core.Evaluator;
 import dev.dokimos.core.Example;
 import dev.dokimos.core.Experiment;
-import dev.dokimos.core.ExperimentResult;
 import dev.dokimos.core.Task;
 import dev.dokimos.core.agents.ToolCall;
 import dev.dokimos.core.evaluators.agents.ToolEfficiencyEvaluator;
@@ -24,16 +23,14 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
  * wrong one, or starts erroring -- fails {@code mvn test} and the pull request build alike.
  *
  * <p>The agent calls a live model, so the test is skipped when {@code OPENAI_API_KEY} is absent. The
- * evaluators and the gate are deterministic; only the agent's tool choices are live, and the gate's
- * statistical comparison absorbs ordinary run-to-run noise.
+ * evaluators are deterministic; only the agent's tool choices are live. If a single case scores much
+ * lower, the gate runs it again and fails only if the drop holds up.
  */
 @EnabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
 class TrajectoryGateTest {
 
     @Test
     void toolTrajectoriesDoNotRegress() {
-        SupportAgent agent = SupportAgentFactory.create(BookingStore.withSampleData());
-
         Dataset dataset = Dataset.builder()
                 .name("support-trajectory")
                 .description("Booking lookup and cancellation scenarios")
@@ -60,23 +57,26 @@ class TrajectoryGateTest {
                         .build())
                 .build();
 
-        // For each example, run the agent and hand its executed tool calls to the evaluators.
-        Task task = example ->
-                LangChain4jSupport.toAgentTrace(agent.chat(example.input())).toOutputMap();
+        // For each example, run the agent and hand its executed tool calls to the evaluators. The gate can
+        // run an example more than once, so each run gets a new store where nothing is cancelled yet.
+        Task task = example -> {
+            SupportAgent agent = SupportAgentFactory.create(BookingStore.withSampleData());
+            return LangChain4jSupport.toAgentTrace(agent.chat(example.input())).toOutputMap();
+        };
 
         List<Evaluator> evaluators = List.of(
                 ToolTrajectoryEvaluator.builder().build(),
                 ToolErrorEvaluator.builder().build(),
                 ToolEfficiencyEvaluator.builder().build());
 
-        ExperimentResult result = Experiment.builder()
+        Experiment experiment = Experiment.builder()
                 .name("support-trajectory")
                 .dataset(dataset)
                 .task(task)
                 .evaluators(evaluators)
-                .build()
-                .run();
+                .build();
 
-        Assertions.assertNoRegression(result, "support-trajectory");
+        // Pass the experiment and not its result, so that the gate can rerun an example that looks worse.
+        Assertions.assertNoRegression(experiment, "support-trajectory");
     }
 }
