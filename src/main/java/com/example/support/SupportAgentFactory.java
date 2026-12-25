@@ -3,8 +3,9 @@ package com.example.support;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
-import dev.langchain4j.model.openai.OpenAiChatModelName;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
+import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 
 /**
  * Builds the {@link SupportAgent} and its model against OpenAI. The model id is pinned so a gate run
@@ -26,6 +27,8 @@ public final class SupportAgentFactory {
         return AiServices.builder(SupportAgent.class)
                 .chatModel(model())
                 .tools(new BookingTools(store))
+                .toolArgumentsErrorHandler(ToolArgumentsErrorHandler.sendExceptionMessageToLlm())
+                .toolExecutionErrorHandler(ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm())
                 .build();
     }
 
@@ -39,6 +42,8 @@ public final class SupportAgentFactory {
         return AiServices.builder(SupportAgent.class)
                 .chatModel(model())
                 .tools(new BookingTools(store))
+                .toolArgumentsErrorHandler(ToolArgumentsErrorHandler.sendExceptionMessageToLlm())
+                .toolExecutionErrorHandler(ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm())
                 .chatMemory(MessageWindowChatMemory.withMaxMessages(20))
                 .build();
     }
@@ -52,7 +57,7 @@ public final class SupportAgentFactory {
     public static ChatModel model() {
         return OpenAiChatModel.builder()
                 .apiKey(System.getenv("OPENAI_API_KEY"))
-                .modelName(OpenAiChatModelName.GPT_5_MINI)
+                .modelName("gpt-5.4-mini")
                 .build();
     }
 }
